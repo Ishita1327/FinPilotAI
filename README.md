@@ -1,5 +1,37 @@
 # FinPilotAI
 
+## Investment Analysis Agent — Development Update
+
+The Investment Analysis Agent is implemented and tested.
+
+Supported capabilities:
+
+- Historical portfolio valuation
+- Individual holding performance
+- Portfolio allocation
+- Concentration analysis
+- Historical stock price comparisons
+- Investment trade history
+
+Validation:
+
+- Analytics engine: 33/33 checks passed
+- Agent integration: 20/20 checks passed
+- Gemini routing regression: 8/8 checks passed
+
+December 2025 estimated portfolio value: $17,198.47.
+Unrealized gain relative to cost basis: $4,315.79 (33.50%).
+
+See [Investment Analysis Agent documentation](docs/investment_analysis_agent.md).
+
+Five of six planned specialized agents are implemented.
+Document RAG is next, followed by multi-agent orchestration
+and Streamlit dashboard integration.
+
+This update supersedes earlier investment development
+status information below.
+
+
 ## Development Update - Financial Insights & Risk
 
 The fourth specialized AI agent is implemented and validated.
