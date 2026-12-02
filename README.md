@@ -1,5 +1,35 @@
 # FinPilotAI
 
+
+## Multi-Agent Orchestration - Development Update
+
+The unified FinPilotAI assistant connects six specialized
+agents through 21 approved financial tools.
+
+Features:
+
+- Local rule-based intent routing
+- Validated financial tool parameters
+- Deterministic financial answer formatting
+- Local document retrieval
+- No external API requests in local mode
+- 16 passing automated test methods
+
+Run the unified assistant:
+
+    python src/orchestration/orchestrator.py
+
+Run regression tests:
+
+    python -m unittest discover -s tests -p "test_*.py" -v
+
+See [Orchestration Documentation](docs/multi_agent_orchestration.md).
+
+The Streamlit application is the next development phase.
+
+---
+
+
 ## Document RAG Agent — Development Update
 
 The sixth specialized FinPilotAI agent has completed
