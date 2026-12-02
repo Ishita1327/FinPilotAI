@@ -1,6 +1,6 @@
-from snowflake_connection import get_snowflake_connection
+from duckdb_connection import get_duckdb_connection
 
-conn = get_snowflake_connection()
+conn = get_duckdb_connection()
 
 try:
     cursor = conn.cursor()
@@ -21,7 +21,7 @@ try:
                 END
             ), 2) AS EXPENSES,
             ROUND(SUM(SIGNED_AMOUNT), 2) AS NET_CASH_FLOW
-        FROM FINPILOT_DB.RAW.PERSONAL_TRANSACTIONS
+        FROM RAW.PERSONAL_TRANSACTIONS
         WHERE COALESCE(IS_TRANSFER_CANDIDATE, FALSE) = FALSE
         GROUP BY YEAR_MONTH
         ORDER BY YEAR_MONTH

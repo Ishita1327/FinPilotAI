@@ -1,6 +1,6 @@
 """FinPilotAI Subscription Analysis Agent.
 
-Uses the existing Gemini API and read-only Snowflake connection. It does NOT
+Uses the existing Gemini API and read-only DuckDB connection. It does NOT
 modify the existing pipelines or other agents.
 
 Put this file at src/agents/subscription_analysis_agent.py, then run from root:
@@ -26,9 +26,9 @@ from google.genai import types
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env", override=True)
 sys.path.insert(0, str(ROOT / "src" / "pipelines"))
-from snowflake_connection import get_snowflake_connection
+from duckdb_connection import get_duckdb_connection
 
-TABLE = "FINPILOT_DB.RAW.PERSONAL_TRANSACTIONS"
+TABLE = "RAW.PERSONAL_TRANSACTIONS"
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 TOOLS = ("subscription_candidates", "subscription_spending", "merchant_history")
 
@@ -131,7 +131,7 @@ def run_tool(tool, month=None, merchant=None):
         month_filter = (
             "WHERE EXISTS (SELECT 1 FROM flagged f "
             "WHERE f.MERCHANT = s.MERCHANT AND f.CATEGORY = s.CATEGORY "
-            "AND f.YEAR_MONTH = %s)" if month else ""
+            "AND f.YEAR_MONTH = ?)" if month else ""
         )
         sql = f"""
             WITH flagged AS (
@@ -162,7 +162,7 @@ def run_tool(tool, month=None, merchant=None):
                    "average_charge", "total_paid", "first_payment", "last_payment")
 
     elif tool == "subscription_spending":
-        month_filter = "AND YEAR_MONTH = %s" if month else ""
+        month_filter = "AND YEAR_MONTH = ?" if month else ""
         sql = f"""
             SELECT YEAR_MONTH, COUNT(*) AS PAYMENT_COUNT,
                    COUNT(DISTINCT DESCRIPTION) AS MERCHANT_COUNT,
@@ -177,13 +177,13 @@ def run_tool(tool, month=None, merchant=None):
         columns = ("month", "payment_count", "merchant_count", "total_spent")
 
     else:  # merchant_history
-        month_filter = "AND YEAR_MONTH = %s" if month else ""
+        month_filter = "AND YEAR_MONTH = ?" if month else ""
         sql = f"""
             SELECT TRANSACTION_DATE, YEAR_MONTH, DESCRIPTION, CATEGORY,
                    ROUND(-SIGNED_AMOUNT, 2) AS AMOUNT
             FROM {TABLE}
             WHERE {base_filter}
-              AND CONTAINS(LOWER(DESCRIPTION), LOWER(%s))
+              AND CONTAINS(LOWER(DESCRIPTION), LOWER(?))
               {month_filter}
             ORDER BY TRANSACTION_DATE DESC, AMOUNT DESC
             LIMIT 30
@@ -191,7 +191,7 @@ def run_tool(tool, month=None, merchant=None):
         params = (merchant, month) if month else (merchant,)
         columns = ("date", "month", "merchant", "category", "amount")
 
-    conn = get_snowflake_connection()
+    conn = get_duckdb_connection()
     try:
         cursor = conn.cursor()
         try:
@@ -226,7 +226,7 @@ def explain_results(client, question, tool, rows):
     prompt = (
         "You are FinPilotAI's Subscription Analysis Agent. "
         "Answer in short, clear PLAIN ENGLISH, NOT JSON or code fences. "
-        "Use ONLY the supplied Snowflake results. "
+        "Use ONLY the supplied DuckDB results. "
         "IS_SUBSCRIPTION_CANDIDATE is a heuristic flag, NOT proof of a current "
         "active, cancellable, or contractual subscription. Call results 'potential "
         "subscriptions' or 'subscription-candidate payments'. "
@@ -238,11 +238,11 @@ def explain_results(client, question, tool, rows):
         "subscriptions, or amounts. A flagged merchant may be a regular bill "
         "rather than a subscription. Be concise.\n"
         "Question: " + question + "\nTool: " + tool +
-        "\nSnowflake data: " + json.dumps(rows, default=str)
+        "\nDuckDB data: " + json.dumps(rows, default=str)
     )
     response = client.models.generate_content(
         model=MODEL, contents=prompt,
-        config=types.GenerateContentConfig(temperature=0),
+        config=types.GenerateContentConfig(temperature=0, response_mime_type="text/plain"),
     )
     answer = response_text(response)
     # Sometimes the model produces {"answer": "..."}; unwrap that safely.
@@ -293,12 +293,12 @@ def main():
                 print("FinPilotAI: This question belongs to a different agent. "
                       "Try the Expense or Budget Planning Agent.")
                 continue
-            print("Fetching subscription-candidate data from Snowflake...")
+            print("Fetching subscription-candidate data from DuckDB...")
             rows = run_tool(tool, month, merchant)
             print("\nFinPilotAI:", explain_results(client, question, tool, rows))
         except Exception as exc:
             print("Unable to complete this request:", type(exc).__name__, str(exc))
-            print("If Snowflake reports an invalid identifier, verify that "
+            print("If DuckDB reports a missing column, verify that "
                   "IS_SUBSCRIPTION_CANDIDATE exists in the transactions table.")
 
 

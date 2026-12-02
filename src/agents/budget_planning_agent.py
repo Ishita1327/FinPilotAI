@@ -1,6 +1,6 @@
 """FinPilotAI Budget Planning Agent.
 
-A separate, read-only agent using the existing Snowflake connection.
+A separate, read-only agent using the existing DuckDB connection.
 No changes to expense_analysis_agent.py or the data pipelines are needed.
 
 Install alongside the expense agent at src/agents/budget_planning_agent.py.
@@ -25,9 +25,9 @@ from google.genai import types
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env", override=True)
 sys.path.insert(0, str(ROOT / "src" / "pipelines"))
-from snowflake_connection import get_snowflake_connection
+from duckdb_connection import get_duckdb_connection
 
-TABLE = "FINPILOT_DB.RAW.PERSONAL_TRANSACTIONS"
+TABLE = "RAW.PERSONAL_TRANSACTIONS"
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 BUDGET_FILE = ROOT / "config" / "budget_limits.json"
 TOOLS = ("budget_status", "budget_overview", "suggest_budget")
@@ -42,7 +42,7 @@ CATEGORY_ALIASES = {
 
 
 def canonical_category(category):
-    """Map a few common singular names to actual Snowflake categories."""
+    """Map a few common singular names to actual DuckDB categories."""
     return CATEGORY_ALIASES.get(category.strip().casefold(), category.strip())
 
 
@@ -124,14 +124,14 @@ def choose_tool(client, question):
 def _month_has_data(cursor, month):
     cursor.execute(
         f"SELECT COUNT(*) FROM {TABLE} "
-        "WHERE YEAR_MONTH = %s AND COALESCE(IS_TRANSFER_CANDIDATE, FALSE) = FALSE",
+        "WHERE YEAR_MONTH = ? AND COALESCE(IS_TRANSFER_CANDIDATE, FALSE) = FALSE",
         (month,),
     )
     return cursor.fetchone()[0] > 0
 
 
 def run_tool(tool, month, category):
-    """Execute parameterized, read-only Snowflake SQL and deterministic budget math."""
+    """Execute parameterized, read-only DuckDB SQL and deterministic budget math."""
     if tool not in TOOLS:
         raise ValueError("Unsupported budget tool")
     if tool in ("budget_status", "budget_overview") and not month:
@@ -142,7 +142,7 @@ def run_tool(tool, month, category):
         category = canonical_category(category)
 
     limits = load_budget_limits() if tool != "suggest_budget" else {}
-    conn = get_snowflake_connection()
+    conn = get_duckdb_connection()
     try:
         cursor = conn.cursor()
         try:
@@ -152,7 +152,7 @@ def run_tool(tool, month, category):
                 cursor.execute(
                     f"""SELECT COUNT(*), COALESCE(ROUND(SUM(-SIGNED_AMOUNT), 2), 0)
                         FROM {TABLE}
-                        WHERE YEAR_MONTH = %s AND LOWER(CATEGORY) = LOWER(%s)
+                        WHERE YEAR_MONTH = ? AND LOWER(CATEGORY) = LOWER(?)
                           AND SIGNED_AMOUNT < 0
                           AND COALESCE(IS_TRANSFER_CANDIDATE, FALSE) = FALSE""",
                     (month, category),
@@ -178,7 +178,7 @@ def run_tool(tool, month, category):
                 cursor.execute(
                     f"""SELECT CATEGORY, COUNT(*), ROUND(SUM(-SIGNED_AMOUNT), 2)
                         FROM {TABLE}
-                        WHERE YEAR_MONTH = %s AND SIGNED_AMOUNT < 0
+                        WHERE YEAR_MONTH = ? AND SIGNED_AMOUNT < 0
                           AND COALESCE(IS_TRANSFER_CANDIDATE, FALSE) = FALSE
                         GROUP BY CATEGORY ORDER BY 3 DESC""",
                     (month,),
@@ -211,7 +211,7 @@ def run_tool(tool, month, category):
 
             # suggest_budget: use the last three observed transaction months,
             # optionally strictly before the target month, including zero-spend months.
-            cutoff = "AND YEAR_MONTH < %s" if month else ""
+            cutoff = "AND YEAR_MONTH < ?" if month else ""
             params = ([month] if month else []) + [category]
             cursor.execute(
                 f"""WITH recent_months AS (
@@ -222,8 +222,8 @@ def run_tool(tool, month, category):
                        ORDER BY YEAR_MONTH DESC LIMIT 3
                    )
                    SELECT m.YEAR_MONTH,
-                       COALESCE(ROUND(SUM(IFF(t.SIGNED_AMOUNT < 0
-                           AND LOWER(t.CATEGORY) = LOWER(%s),
+                       COALESCE(ROUND(SUM(IF(t.SIGNED_AMOUNT < 0
+                           AND LOWER(t.CATEGORY) = LOWER(?),
                            -t.SIGNED_AMOUNT, 0)), 2), 0) AS SPENT
                    FROM recent_months m
                    LEFT JOIN {TABLE} t
@@ -274,6 +274,14 @@ def explain_results(client, question, tool, rows):
     prompt = (
         "You are FinPilotAI's Budget Planning Agent. Answer using ONLY the JSON data. "
         "Never invent budget limits, amounts, transactions, or months. "
+        "Return a natural-language answer, not JSON or a code block. "
+        "Markdown headings and bullet points are allowed. "
+        "A negative remaining balance means the category is over budget. "
+        "When remaining is negative, describe its absolute value as the "
+        "amount over budget, never as money remaining. "
+        "When remaining is positive, describe it as money remaining. "
+        "When remaining is zero, say the budget is exactly met. "
+        "Respect the over_budget boolean provided in the data. "
         "A null budget means the user has NOT set a limit; do not call it over/under budget. "
         "For suggest_budget, explain the historical average and that the 10% cushion "
         "is OPTIONAL and is not a user-set budget or personalized financial advice. "
@@ -284,7 +292,10 @@ def explain_results(client, question, tool, rows):
     )
     response = client.models.generate_content(
         model=MODEL, contents=prompt,
-        config=types.GenerateContentConfig(temperature=0),
+        config=types.GenerateContentConfig(
+            temperature=0,
+            response_mime_type="text/plain",
+        ),
     )
     return response.text or "Gemini did not return a text explanation."
 
@@ -322,7 +333,7 @@ def main():
                 print("FinPilotAI: This question belongs to another agent. "
                       "Try the Expense Analysis Agent for general expense questions.")
                 continue
-            print("Fetching budget-related results from Snowflake...")
+            print("Fetching budget-related results from DuckDB...")
             rows = run_tool(tool, month, category)
             print("\nFinPilotAI:", explain_results(client, question, tool, rows))
         except Exception as exc:

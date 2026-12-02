@@ -2,176 +2,525 @@
 
 **Multi-Agent AI-Powered Personal Finance Intelligence**
 
-FinPilotAI is a research-inspired financial assistant designed to simplify personal finance management and support informed financial decisions. Inspired by FinRobot, it combines specialized AI agents, deterministic financial analytics and natural language interaction to deliver data-grounded insights rather than relying on an LLM alone for numerical calculations.
+FinPilotAI is a research-inspired financial assistant designed
+to simplify personal finance management through specialized AI
+agents, deterministic financial analytics and natural language
+interaction.
 
-## Project objectives
+Inspired by FinRobot, the system combines Google Gemini with
+approved Python analytical tools and DuckDB to generate
+data-grounded financial insights rather than relying on a
+large language model alone for numerical calculations.
+
+## Project Objectives
 
 - Automate expense analysis, budget planning and subscription tracking.
-- Extend financial intelligence to investment analysis, cash flow and risk assessment.
-- Reduce numerical hallucinations by grounding responses in structured data and approved analytical tools.
-- Provide a unified, interactive financial dashboard and conversational interface.
+- Analyze financial trends, cash flow and potential financial risks.
+- Support portfolio analysis using historical market data.
+- Reduce numerical hallucinations through deterministic SQL calculations.
+- Enable retrieval-grounded financial document analysis.
+- Provide a unified conversational interface and financial dashboard.
 
-## Features and development status
+## Features and Development Status
 
 | Component | Function | Status |
 | --- | --- | --- |
-| Expense Analysis Agent | Spending summaries, category breakdowns and expense anomalies | Implemented; DuckDB retesting pending |
-| Budget Planning Agent | Budget comparisons and spending recommendations | Implemented; DuckDB retesting pending |
-| Subscription Analysis Agent | Recurring payment candidates and subscription spending | Implemented; DuckDB retesting pending |
-| Financial Insights & Risk Agent | Cash flow, financial trends and risk indicators | In development |
-| Investment Analysis Agent | Portfolio and historical market analysis | Planned / in development |
+| Expense Analysis Agent | Spending summaries, category analysis and expense anomalies | Implemented and tested |
+| Budget Planning Agent | Budget comparisons and historical spending-based suggestions | Implemented and tested |
+| Subscription Analysis Agent | Recurring payment candidates and subscription spending | Implemented and tested |
+| Financial Insights & Risk Agent | Cash flow, financial trends and risk indicators | Analytics foundation implemented |
+| Investment Analysis Agent | Portfolio and historical market analysis | Database ready; agent pending |
 | Document RAG Agent | Retrieval-grounded financial document question answering | Planned |
-| Orchestrator | Route questions to appropriate specialized agents | Planned |
-| Streamlit dashboard | Unified chat and financial visualizations | Planned |
-| DuckDB migration | Replace the original Snowflake analytical backend | In progress |
+| Agent Orchestrator | Intelligent routing between specialized agents | Planned |
+| Streamlit Dashboard | Unified chat and financial visualizations | Planned |
+| DuckDB Migration | Local analytical database infrastructure | Completed and tested |
 
-## System architecture
-
-The following diagram represents the target architecture; the orchestration, document retrieval and UI layers are not yet confirmed complete.
+## Current System Architecture
 
 ```mermaid
 flowchart TD
-    U[User] --> UI[Streamlit dashboard]
-    UI --> O[Agent orchestrator]
-    O --> A[Specialized financial agents]
-    O --> R[Document RAG agent]
-    A --> G[Google Gemini: tool selection]
-    G --> T[Approved Python analytical tools]
+    U[User] --> A[Specialized Financial Agent]
+    A --> G[Gemini Tool Selection]
+    G --> T[Approved Python Analytical Tools]
     T --> D[(DuckDB)]
-    C[Cleaned and synthetic CSV datasets] --> D
-    D --> T
-    T --> S[Gemini: grounded response]
-    F[Financial documents] --> R
-    R --> S
-    S --> UI
+    C[Source CSV Datasets] --> P[Database Setup Pipelines]
+    P --> D
+    D --> Q[Deterministic SQL Results]
+    Q --> S[Gemini Grounded Explanation]
+    S --> U
 ```
 
-### How it works
+### How It Works
 
 1. The user submits a natural language financial question.
-2. The orchestrator selects the relevant specialized agent (target workflow).
-3. Gemini selects an approved analytical tool and supplies its parameters.
-4. Python and SQL retrieve data and perform deterministic calculations.
-5. Gemini interprets the calculated results and generates a grounded explanation.
-6. The dashboard presents the answer and relevant visualizations (target workflow).
+2. Gemini selects an approved analytical tool.
+3. Python validates the tool and its parameters.
+4. DuckDB executes the financial SQL queries.
+5. Calculated results are returned to Gemini.
+6. Gemini generates a natural language explanation grounded in
+   the analytical results.
 
-## Technology stack
+The database performs the numerical calculations, while Gemini
+handles natural language understanding and explanation.
+
+## Target Multi-Agent Architecture
+
+```mermaid
+flowchart TD
+    U[User] --> UI[Streamlit Dashboard]
+    UI --> O[Agent Orchestrator]
+
+    O --> E[Expense Analysis Agent]
+    O --> B[Budget Planning Agent]
+    O --> S[Subscription Analysis Agent]
+    O --> F[Financial Insights and Risk Agent]
+    O --> I[Investment Analysis Agent]
+    O --> R[Document RAG Agent]
+
+    E --> T[Approved Analytical Tools]
+    B --> T
+    S --> T
+    F --> T
+    I --> T
+
+    T --> D[(DuckDB)]
+    DOC[Financial Documents] --> R
+
+    D --> G[Gemini Response Generation]
+    R --> G
+    G --> UI
+```
+
+The orchestrator, document retrieval system, remaining agents
+and Streamlit dashboard represent the target architecture
+and are not yet fully implemented.
+
+## Technology Stack
 
 | Technology | Purpose |
 | --- | --- |
-| Python | Agent development and backend logic |
-| Google Gemini API | Natural language understanding, tool selection and response generation |
-| DuckDB | Embedded analytical database and SQL execution; migration in progress |
-| Snowflake | Original analytical backend used for initial development |
-| Pandas | Data preprocessing and local CSV analysis |
-| Streamlit | Planned open-source dashboard and chat interface |
-| RAG | Planned document retrieval and grounded question answering |
-| Git / GitHub | Version control and team collaboration |
+| Python | Backend logic and agent development |
+| Google Gemini API | Tool selection and natural language responses |
+| DuckDB | Local analytical database and SQL execution |
+| SQL | Deterministic financial calculations |
+| Kimball Dimensional Modeling | Structured financial analytics |
+| Pandas | Data exploration and preprocessing |
+| Streamlit | Planned dashboard and conversational interface |
+| RAG | Planned financial document retrieval |
+| Git and GitHub | Version control and collaboration |
+| Snowflake | Archived original database implementation |
 
-DuckDB and Streamlit can run locally without a paid database or hosting subscription. Gemini remains an external API dependency.
+DuckDB runs locally without requiring a paid cloud database.
+Gemini remains an external API dependency.
 
-## Data sources
+## Database Architecture
 
-- Kaggle personal finance dataset and its cleaned transaction CSV.
-- Historical stock price CSV files for eight companies.
+FinPilotAI uses five DuckDB schemas containing eleven tables.
+
+| Schema | Table | Records |
+| --- | --- | ---: |
+| RAW | PERSONAL_TRANSACTIONS | 806 |
+| ANALYTICS | DIM_DATE | 432 |
+| ANALYTICS | DIM_CATEGORY | 22 |
+| ANALYTICS | DIM_ACCOUNT | 3 |
+| ANALYTICS | DIM_MERCHANT | 65 |
+| ANALYTICS | FACT_TRANSACTIONS | 806 |
+| BUDGET_CASHFLOW | SYNTHETIC_BUDGETS | 72 |
+| BUDGET_CASHFLOW | SYNTHETIC_CASHFLOW | 12 |
+| INVESTMENTS | INVESTMENT_TRADES | 23 |
+| INVESTMENTS | PORTFOLIO_HOLDINGS | 8 |
+| MARKET | HISTORICAL_STOCK_PRICES | 192 |
+
+The current database contains 2,441 total table rows, including
+dimensional records and transactions represented in both RAW
+and FACT tables.
+
+### Kimball Dimensional Model
+
+```mermaid
+flowchart TD
+    F[FACT_TRANSACTIONS] --> D[DIM_DATE]
+    F --> C[DIM_CATEGORY]
+    F --> A[DIM_ACCOUNT]
+    F --> M[DIM_MERCHANT]
+```
+
+The dimensional model supports financial analysis across
+dates, spending categories, accounts and merchants.
+
+Financial monetary columns use fixed-precision decimal types
+where configured. Agents access the database through a
+read-only connection.
+
+## Snowflake to DuckDB Migration
+
+FinPilotAI was initially developed using Snowflake as its
+cloud-based analytical data warehouse.
+
+The project subsequently migrated to DuckDB to improve local
+development accessibility, reduce cloud database dependencies
+and support reproducible database initialization for both
+team members.
+
+### Migration Achievements
+
+- Migrated all three existing AI agents.
+- Migrated all seven existing analytics pipelines.
+- Recreated the Kimball dimensional model.
+- Imported budget, cash flow and investment datasets.
+- Imported historical market data for eight companies.
+- Configured fixed-precision financial data types.
+- Implemented read-only database connections for agents.
+- Verified complete database reproducibility.
+
+The original Snowflake implementation is preserved in
+[legacy/snowflake/](legacy/snowflake/) for academic documentation
+and historical reference.
+
+Snowflake is no longer required to run the current system.
+
+## Testing and Validation
+
+| Validation | Result |
+| --- | --- |
+| Database table counts | 11/11 passed |
+| Financial integrity checks | 5/5 passed |
+| Kimball model checks | 8/8 passed |
+| Read-only connection check | 1/1 passed |
+| Fresh database reproducibility | 11/11 passed |
+| Existing AI agents | 3/3 tested successfully |
+| Analytics pipelines | 7/7 executed successfully |
+
+A total of 36 database validation checks passed during the
+migration.
+
+The fresh database test recreated the database in an isolated
+temporary directory and compared column definitions, record
+counts and complete row contents for all eleven tables.
+
+### Example Verified Financial Results
+
+| Financial Metric | Result |
+| --- | ---: |
+| July 2019 income | $4,500.00 |
+| July 2019 expenses | $2,551.12 |
+| July 2019 net cash flow | $1,948.88 |
+| July 2019 grocery expenses | $330.54 |
+| June 2019 expenses | $10,912.38 |
+| Average monthly expenses | $3,002.02 |
+| Subscription candidate payments | 41 |
+| Total subscription candidate spending | $470.39 |
+
+These results relate to the project datasets and are not
+live financial information.
+
+Further research evaluation will examine tool selection accuracy,
+response grounding, numerical reliability and latency.
+
+## Data Sources
+
+The project uses:
+
+- Personal finance transaction data and cleaned CSV records.
 - Synthetic budget and cash flow datasets.
 - Synthetic investment trades and portfolio holdings.
-- Financial documents for the planned RAG component.
+- Historical stock price datasets for eight companies.
+- Sample financial documents for planned RAG development.
 
-The transaction data includes dates, descriptions, categories, amounts, transaction types and derived transfer/subscription candidate flags. Subscription candidates are indicators, not proof of active subscriptions.
+### Historical Market Coverage
 
-## Repository structure
+| Company | Ticker |
+| --- | --- |
+| Apple | AAPL |
+| AMC Entertainment Holdings | AMC |
+| Berkshire Hathaway Class B | BRK.B |
+| BlackRock | BLK |
+| JPMorgan | JPM |
+| Microsoft | MSFT |
+| NVIDIA | NVDA |
+| Tesla | TSLA |
+
+The imported market dataset contains 192 monthly observations
+covering November 2024 through October 2026.
+
+Historical prices are taken from the supplied CSV datasets
+and are not live market quotations.
+
+Synthetic datasets are maintained separately from the original
+personal transaction dataset.
+
+Dataset provenance, licensing and redistribution permissions
+must be verified before public distribution.
+
+## Repository Structure
 
 ```text
 FinPilotAI/
-├── app/                         # Application / planned UI
-├── config/                      # Local configuration
+├── config/
+│   └── budget_limits.example.json
 ├── data/
-│   ├── raw/                     # Source datasets
-│   └── processed/               # Cleaned datasets
-├── docs/                        # Project documentation
-├── notebooks/                   # Data exploration and preprocessing
-├── sql/                         # Database and analytics SQL
+│   ├── raw/
+│   │   ├── budget_cashflow/
+│   │   ├── historical_market/
+│   │   ├── investments/
+│   │   └── personal_finance/
+│   ├── processed/
+│   ├── sample_documents/
+│   └── database/                 # Generated locally
+├── legacy/
+│   └── snowflake/                # Historical implementation
+├── sql/
+│   └── finpilot_duckdb_model.sql
 ├── src/
 │   ├── agents/
 │   │   ├── expense_analysis_agent.py
 │   │   ├── budget_planning_agent.py
 │   │   └── subscription_analysis_agent.py
-│   └── pipelines/               # Database connections and analytical tools
-├── tests/                       # Testing resources
+│   └── pipelines/
+│       ├── duckdb_connection.py
+│       ├── setup_duckdb.py
+│       ├── import_financial_datasets.py
+│       ├── import_market_data.py
+│       ├── setup_all_databases.py
+│       ├── financial_analytics.py
+│       ├── financial_insights.py
+│       ├── expense_anomalies.py
+│       ├── subscription_analytics.py
+│       ├── category_analytics.py
+│       ├── validate_expenses.py
+│       └── read_transactions.py
+├── .env.example
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-Local datasets and configuration files may not be tracked in Git. The structure above reflects the previously observed project layout, not a verified current remote checkout.
+The tree highlights the main implemented components.
+Additional development directories may also exist.
 
-## Getting started
+## Installation and Setup
 
-### Prerequisites
+### 1. Prerequisites
 
-- Python 3 and Git
-- Google Gemini API key
+- Python
+- Git
+- A Google Gemini API key
 - Access to the approved project datasets
 
-### Clone and prepare the environment
+The migration was tested using Python 3.9.6.
+An upgrade to a supported Python version is recommended
+for future development and requires compatibility testing.
+
+### 2. Clone the Repository
 
 ```bash
 git clone https://github.com/Ishita1327/FinPilotAI.git
 cd FinPilotAI
+```
+
+### 3. Create a Virtual Environment
+
+macOS or Linux:
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### 4. Install Dependencies
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-For Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` instead.
+### 5. Configure Gemini
 
-### Configure the application
-
-Create a local `.env` file in the project root and configure the Gemini API key using the environment variable expected by the agent code. Never commit credentials or share API keys between teammates.
-
-For DuckDB migration and dashboard development, install the additional dependencies if they are not already listed in `requirements.txt`:
+For a new installation, create a local environment file.
 
 ```bash
-python -m pip install duckdb pandas streamlit
+cp .env.example .env
 ```
 
-### Database migration and local execution
+On Windows PowerShell, use:
 
-The original agents were developed against Snowflake. The project is transitioning to DuckDB to remove dependence on cloud warehouse trial access.
+```powershell
+Copy-Item .env.example .env
+```
 
-The migration uses the existing cleaned CSV at `data/processed/personal_transactions_cleaned.csv` to reconstruct the transaction table locally. Other datasets and SQL views will be restored as needed. Both teammates will build their own local database from the same approved datasets and shared initialization code.
+Open `.env` in your editor and replace the placeholder
+with your own Gemini API key.
 
-Database initialization, SQL compatibility changes and end-to-end execution instructions will be finalized after migration testing. Installing DuckDB alone does not make the existing Snowflake agents runnable against it. The Streamlit launch command will be added when the application entry point is implemented.
+```text
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
 
-## Example questions
+Do not overwrite an existing working environment file.
+Never commit or share actual API keys.
+
+### 6. Configure Example Budget Limits
+
+For a new installation:
+
+```bash
+cp config/budget_limits.example.json config/budget_limits.json
+```
+
+On Windows PowerShell, use:
+
+```powershell
+Copy-Item config/budget_limits.example.json config/budget_limits.json
+```
+
+The example configuration provides monthly category limits.
+Users may customize their local configuration.
+
+Do not overwrite existing personalized budget settings.
+
+### 7. Initialize the Complete DuckDB Database
+
+From the repository root, run:
+
+```bash
+python src/pipelines/setup_all_databases.py
+```
+
+This creates the local database at:
+
+```text
+data/database/finpilot_db.duckdb
+```
+
+The setup script imports all required datasets and creates
+the Kimball dimensional model.
+
+The required CSV files must be available locally.
+
+Running the setup again rebuilds the imported tables from
+the source datasets. Back up any important local changes
+before rebuilding.
+
+Each team member maintains an independent local database.
+The initial database contents are reproducible, but local
+database changes are not automatically synchronized.
+
+## Running the AI Agents
+
+### Expense Analysis Agent
+
+```bash
+python src/agents/expense_analysis_agent.py
+```
+
+Example questions:
 
 - How much did I spend on groceries in July 2019?
-- Which expense categories exceeded my budget?
-- Which recurring payments should I review?
-- How did my monthly income and expenses change?
-- How is my investment portfolio performing? (planned)
+- What was my financial summary for July 2019?
+- Which months had unusually high expenses?
 
-## Testing and evaluation
+### Budget Planning Agent
 
-The project evaluates whether tool-grounded responses improve numerical accuracy and reliability compared with direct LLM responses. Planned evaluation includes calculation correctness, tool selection accuracy, response grounding and latency. Previously tested Snowflake results will serve as regression references during the DuckDB migration; new results must be verified before claiming equivalence.
+```bash
+python src/agents/budget_planning_agent.py
+```
 
-## Collaboration and security
+Example questions:
 
-- Use separate Git branches for feature development and review changes before merging.
-- Keep `.env`, API keys, private financial records and local database files out of Git.
-- Share approved datasets securely and use reproducible database setup scripts.
-- Treat financial outputs as informational, not professional financial advice.
+- Did I exceed my grocery budget in July 2019?
+- Show my budget overview for July 2019.
+- Suggest a grocery budget for August 2019.
 
-## Research inspiration
+### Subscription Analysis Agent
 
-FinPilotAI is inspired by **FinRobot: An Open-Source AI Agent Platform for Financial Applications using Large Language Models** and adapts the specialized-agent and tool-grounded approach to personal finance.
+```bash
+python src/agents/subscription_analysis_agent.py
+```
 
-Reference: https://github.com/AI4Finance-Foundation/FinRobot
+Example questions:
+
+- Which potential recurring subscriptions do I have?
+- How much did I spend on subscriptions in July 2019?
+- Show my Netflix payment history.
+
+Subscription candidates indicate observed recurring payments.
+They do not prove that subscriptions are currently active.
+
+## Running Financial Analytics
+
+```bash
+python src/pipelines/financial_analytics.py
+python src/pipelines/category_analytics.py
+python src/pipelines/financial_insights.py
+python src/pipelines/expense_anomalies.py
+python src/pipelines/subscription_analytics.py
+python src/pipelines/validate_expenses.py
+python src/pipelines/read_transactions.py
+```
+
+## Gemini Tool Selection Tests
+
+```bash
+python src/agents/expense_analysis_agent.py --test-gemini
+python src/agents/budget_planning_agent.py --test-gemini
+python src/agents/subscription_analysis_agent.py --test-gemini
+```
+
+These tests require a working Gemini API key and model access.
+
+## Security and Collaboration
+
+- Keep API keys and credentials in the ignored local .env file.
+- Do not commit virtual environments or generated database files.
+- Keep personalized budget settings local.
+- Use read-only database connections for analytical agents.
+- Validate tool selections and SQL parameters.
+- Share only approved and appropriately licensed datasets.
+- Use Git branches and review changes before merging.
+- Keep historical implementations separate from active code.
+
+Financial outputs are intended for educational and
+informational purposes, not professional financial advice.
+
+## Development Roadmap
+
+- [x] Personal finance data preparation
+- [x] Original Snowflake database implementation
+- [x] Expense Analysis Agent
+- [x] Budget Planning Agent
+- [x] Subscription Analysis Agent
+- [x] DuckDB migration
+- [x] Kimball dimensional model migration
+- [x] Financial dataset integration
+- [x] Database regression and reproducibility testing
+- [x] Financial insights analytics foundation
+- [ ] Financial Insights and Risk Agent
+- [ ] Investment Analysis Agent
+- [ ] Financial Document RAG Agent
+- [ ] Multi-Agent Orchestrator
+- [ ] Streamlit Dashboard
+- [ ] Integrated end-to-end evaluation
+
+## Research Inspiration
+
+FinPilotAI is inspired by FinRobot: An Open-Source AI Agent
+Platform for Financial Applications using Large Language Models.
+
+The project adapts specialized financial agents and
+tool-grounded analytical approaches to personal finance.
+
+Reference:
+https://github.com/AI4Finance-Foundation/FinRobot
 
 ## Team
 
 Developed by Ishita and Yagna as an academic group project.
 
-Repository: https://github.com/Ishita1327/FinPilotAI
-
+Repository:
+https://github.com/Ishita1327/FinPilotAI

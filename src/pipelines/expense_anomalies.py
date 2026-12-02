@@ -1,6 +1,6 @@
-from snowflake_connection import get_snowflake_connection
+from duckdb_connection import get_duckdb_connection
 
-conn = get_snowflake_connection()
+conn = get_duckdb_connection()
 
 try:
     cursor = conn.cursor()
@@ -12,7 +12,7 @@ try:
             CATEGORY,
             AMOUNT,
             YEAR_MONTH
-        FROM FINPILOT_DB.RAW.PERSONAL_TRANSACTIONS
+        FROM RAW.PERSONAL_TRANSACTIONS
         WHERE SIGNED_AMOUNT < 0
           AND COALESCE(IS_TRANSFER_CANDIDATE, FALSE) = FALSE
           AND YEAR_MONTH IN ('2018-05', '2019-06')

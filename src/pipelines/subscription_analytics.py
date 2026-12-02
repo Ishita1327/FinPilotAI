@@ -1,6 +1,6 @@
-from snowflake_connection import get_snowflake_connection
+from duckdb_connection import get_duckdb_connection
 
-conn = get_snowflake_connection()
+conn = get_duckdb_connection()
 
 try:
     cursor = conn.cursor()
@@ -9,10 +9,10 @@ try:
         SELECT
             DESCRIPTION AS MERCHANT,
             COUNT(*) AS PAYMENT_COUNT,
-            COUNT(DISTINCT YEAR_MONTH) AS ACTIVE_MONTHS,
+            COUNT(DISTINCT YEAR_MONTH) AS OBSERVED_MONTHS,
             ROUND(AVG(AMOUNT), 2) AS AVG_PAYMENT,
             ROUND(SUM(AMOUNT), 2) AS TOTAL_PAID
-        FROM FINPILOT_DB.RAW.PERSONAL_TRANSACTIONS
+        FROM RAW.PERSONAL_TRANSACTIONS
         WHERE COALESCE(IS_SUBSCRIPTION_CANDIDATE, FALSE) = TRUE
           AND SIGNED_AMOUNT < 0
           AND COALESCE(IS_TRANSFER_CANDIDATE, FALSE) = FALSE
