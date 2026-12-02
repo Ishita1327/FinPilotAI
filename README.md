@@ -1,5 +1,44 @@
 # FinPilotAI
 
+## Document RAG Agent — Development Update
+
+The sixth specialized FinPilotAI agent has completed
+initial implementation and functional testing.
+
+### Implemented Features
+
+- PDF extraction using pypdf
+- Separate local DuckDB document database
+- Line-preserving document chunking
+- BM25 document retrieval
+- Document-specific search
+- Optional Gemini evidence selection
+- Structured JSON responses
+- Deterministic citation validation
+- Bounded validation retries
+- Local search without external API requests
+
+### Document Index
+
+| Metric | Result |
+|---|---:|
+| Documents | 4 |
+| Total pages | 28 |
+| Searchable pages | 25 |
+| Pages requiring review | 3 |
+| Searchable chunks | 68 |
+| RAG tables | 3 |
+| Successful functional checks and scenarios | 53/53 |
+
+Actual PDF answer accuracy and document permissions
+remain under review. Gemini integration has been tested
+using fictional financial information.
+
+See [Document RAG Agent documentation](docs/document_rag_agent.md).
+
+---
+
+
 ## Investment Analysis Agent — Development Update
 
 The Investment Analysis Agent is implemented and tested.
