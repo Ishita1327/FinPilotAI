@@ -1,5 +1,36 @@
 # FinPilotAI
 
+## Development Update - Financial Insights & Risk
+
+The fourth specialized AI agent is implemented and validated.
+
+Supported tools:
+
+- Monthly financial health
+- Cash flow deficit detection
+- Historical spending anomaly detection
+- Budget risk analysis
+
+Completed 60/60 planned functional checks and conversational
+scenarios, including regression checks.
+
+Run the agent:
+
+```bash
+python src/agents/financial_insights_risk_agent.py
+```
+
+See the [Financial Insights & Risk Agent documentation](docs/financial_insights_risk_agent.md)
+for architecture, validated results, testing and limitations.
+
+Four of six planned specialized agents are now implemented.
+Investment Analysis and Document RAG are next, followed by
+multi-agent orchestration and Streamlit integration.
+
+This update supersedes the earlier development status
+for the Financial Insights & Risk Agent below.
+
+
 **Multi-Agent AI-Powered Personal Finance Intelligence**
 
 FinPilotAI is a research-inspired financial assistant designed
