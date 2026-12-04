@@ -4,11 +4,11 @@ import sys
 PIPELINES_DIR = Path(__file__).resolve().parents[1] / "pipelines"
 sys.path.insert(0, str(PIPELINES_DIR))
 
-from snowflake_connection import get_snowflake_connection
+from duckdb_connection import get_duckdb_connection
 
 
 def generate_insights():
-    conn = get_snowflake_connection()
+    conn = get_duckdb_connection()
 
     try:
         cursor = conn.cursor()
@@ -20,7 +20,7 @@ def generate_insights():
                     CASE WHEN SIGNED_AMOUNT < 0
                          THEN -SIGNED_AMOUNT ELSE 0 END
                 ), 2) AS EXPENSES
-            FROM FINPILOT_DB.RAW.PERSONAL_TRANSACTIONS
+            FROM RAW.PERSONAL_TRANSACTIONS
             WHERE COALESCE(IS_TRANSFER_CANDIDATE, FALSE) = FALSE
             GROUP BY YEAR_MONTH
             ORDER BY YEAR_MONTH
@@ -45,8 +45,8 @@ def generate_insights():
                         DESCRIPTION,
                         CATEGORY,
                         ROUND(-SIGNED_AMOUNT, 2)
-                    FROM FINPILOT_DB.RAW.PERSONAL_TRANSACTIONS
-                    WHERE YEAR_MONTH = %s
+                    FROM RAW.PERSONAL_TRANSACTIONS
+                    WHERE YEAR_MONTH = ?
                       AND SIGNED_AMOUNT < 0
                       AND COALESCE(IS_TRANSFER_CANDIDATE, FALSE) = FALSE
                     ORDER BY -SIGNED_AMOUNT DESC

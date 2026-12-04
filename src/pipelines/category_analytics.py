@@ -1,6 +1,6 @@
-from snowflake_connection import get_snowflake_connection
+from duckdb_connection import get_duckdb_connection
 
-conn = get_snowflake_connection()
+conn = get_duckdb_connection()
 
 try:
     cursor = conn.cursor()
@@ -10,7 +10,7 @@ try:
             CATEGORY,
             COUNT(*) AS TRANSACTION_COUNT,
             ROUND(SUM(-SIGNED_AMOUNT), 2) AS TOTAL_SPENT
-        FROM FINPILOT_DB.RAW.PERSONAL_TRANSACTIONS
+        FROM RAW.PERSONAL_TRANSACTIONS
         WHERE SIGNED_AMOUNT < 0
           AND COALESCE(IS_TRANSFER_CANDIDATE, FALSE) = FALSE
         GROUP BY CATEGORY

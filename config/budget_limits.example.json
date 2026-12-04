@@ -1,0 +1,7 @@
+{
+  "monthly_category_limits": {
+    "Groceries": 300,
+    "Restaurants": 200,
+    "Mortgage & Rent": 1200
+  }
+}
