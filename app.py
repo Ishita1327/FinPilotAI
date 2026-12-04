@@ -674,6 +674,14 @@ try:
 
         document_page()
 
+    elif page == "Reports":
+        from src.ui.report_page import report_page
+
+        report_page(
+            available_months(),
+            month_label
+        )
+
     else:
 
         st.title(page)
