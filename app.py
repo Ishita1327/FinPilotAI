@@ -645,6 +645,14 @@ try:
             month_label
         )
 
+    elif page == "Subscriptions":
+        from src.ui.subscription_page import subscriptions_page
+
+        subscriptions_page(
+            available_months(),
+            month_label
+        )
+
     else:
 
         st.title(page)
