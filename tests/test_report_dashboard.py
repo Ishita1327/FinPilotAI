@@ -37,7 +37,10 @@ class ReportDashboardTests(unittest.TestCase):
         ).click().run()
 
         self.assertFalse(self.app.exception)
-        self.assertFalse(self.app.error)
+        self.assertFalse(
+            self.app.error,
+            [error.value for error in self.app.error]
+        )
 
         return self.app.session_state[
             "financial_report"

@@ -57,7 +57,7 @@ def build_report(month):
         (
             "Budget Analysis",
             "budget",
-            "budget_status"
+            "budget_overview"
         ),
         (
             "Subscription Analysis",
