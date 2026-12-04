@@ -135,7 +135,7 @@ def overview_page():
             chart,
             x="Type",
             y="Amount",
-            color="#34D399"
+            color="#31594D"
         )
 
     with right:

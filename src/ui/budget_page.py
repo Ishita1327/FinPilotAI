@@ -146,7 +146,7 @@ def budget_page(months, month_label):
             x="Category",
             y=["Budget", "Actual Spending"],
             stack=False,
-            color=["#34D399", "#60A5FA"]
+            color=["#31594D", "#C39861"]
         )
 
     st.subheader("Category Budget Performance")

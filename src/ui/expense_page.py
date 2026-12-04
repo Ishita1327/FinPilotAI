@@ -184,7 +184,7 @@ def expenses_page(months, month_label):
                 category_totals,
                 x="Category",
                 y="Amount",
-                color="#34D399"
+                color="#31594D"
             )
 
         with table_col:
@@ -266,7 +266,7 @@ def expenses_page(months, month_label):
         trend,
         x="Month",
         y="Amount",
-        color="#34D399"
+        color="#31594D"
     )
 
     st.divider()
