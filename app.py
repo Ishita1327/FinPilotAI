@@ -661,6 +661,14 @@ try:
             month_label
         )
 
+    elif page == "Investments":
+        from src.ui.investment_page import investment_page
+
+        investment_page(
+            investment_months(),
+            month_label
+        )
+
     else:
 
         st.title(page)
