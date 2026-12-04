@@ -653,6 +653,14 @@ try:
             month_label
         )
 
+    elif page == "Risk Analysis":
+        from src.ui.risk_page import risk_page
+
+        risk_page(
+            available_months(),
+            month_label
+        )
+
     else:
 
         st.title(page)
