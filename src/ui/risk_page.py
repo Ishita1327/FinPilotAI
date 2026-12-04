@@ -175,7 +175,7 @@ def risk_page(months, month_label):
                 chart,
                 x="Type",
                 y="Amount",
-                color="#34D399"
+                color="#31594D"
             )
 
     st.divider()
@@ -219,9 +219,9 @@ def risk_page(months, month_label):
                     "net_cash_flow"
                 ],
                 color=[
-                    "#34D399",
-                    "#F87171",
-                    "#60A5FA"
+                    "#31594D",
+                    "#B94A48",
+                    "#C39861"
                 ]
             )
 

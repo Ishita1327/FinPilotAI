@@ -198,7 +198,7 @@ def investment_page(months, month_label):
             chart,
             x="Type",
             y="Amount",
-            color="#34D399"
+            color="#31594D"
         )
 
     st.subheader("Portfolio Holdings")

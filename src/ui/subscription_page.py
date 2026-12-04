@@ -112,7 +112,7 @@ def subscriptions_page(months, month_label):
                 chart,
                 x="month",
                 y="total_spent",
-                color="#34D399"
+                color="#31594D"
             )
 
             st.caption(
@@ -201,7 +201,7 @@ def subscriptions_page(months, month_label):
         merchant_chart,
         x="Merchant",
         y="Total Spending",
-        color="#34D399"
+        color="#31594D"
     )
 
     st.divider()
