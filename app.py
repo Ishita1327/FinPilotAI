@@ -669,6 +669,11 @@ try:
             month_label
         )
 
+    elif page == "Documents":
+        from src.ui.document_page import document_page
+
+        document_page()
+
     else:
 
         st.title(page)
