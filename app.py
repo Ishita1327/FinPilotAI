@@ -566,7 +566,7 @@ def assistant_page():
 
     mode = st.radio(
         "Assistant mode",
-        ["Quick Analysis", "AI Chat"],
+        ["Quick Analysis", "AI Chat", "Financial Pulse"],
         horizontal=True,
         label_visibility="collapsed"
     )
@@ -574,8 +574,16 @@ def assistant_page():
     if mode == "Quick Analysis":
         quick_analysis_page()
 
-    else:
+    elif mode == "AI Chat":
         chat_analysis_page()
+
+    elif mode == "Financial Pulse":
+        from src.ui.financial_pulse import financial_pulse_page
+
+        financial_pulse_page(
+            available_months(),
+            month_label
+        )
 
 
 st.sidebar.title("📊 FinPilotAI")

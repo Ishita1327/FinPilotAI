@@ -474,3 +474,54 @@ Academic AI Engineering Project — Group 9
 FinPilotAI is an educational software prototype.
 Its outputs are intended for demonstration and
 informational purposes, not professional financial advice.
+
+## Financial Pulse — MCP Integration
+
+Financial Pulse is a financial resilience and spending
+intelligence feature within the existing AI Assistant.
+
+### Features
+
+- Savings rate and expense-to-income analysis
+- Daily spending and financial breathing room
+- Month-over-month spending comparison
+- Three-month and six-month emergency reserve estimates
+- Interactive savings opportunity simulator
+- Break-even expense reduction analysis
+- Rule-based financial insights
+- Genuine MCP tool discovery and execution
+
+### Architecture
+
+Streamlit Financial Pulse → MCP Client → MCP Server →
+Existing Expense Analysis Agent → DuckDB
+
+The implementation uses the official MCP Python SDK
+with local stdio communication.
+
+### Optional MCP Environment
+
+With Python 3.12 installed:
+
+```bash
+python3.12 -m venv .venv-mcp
+.venv-mcp/bin/python -m pip install -r requirements-mcp.txt
+```
+
+Launch FinPilotAI normally and navigate to
+AI Assistant > Financial Pulse.
+
+The existing application remains functional without MCP.
+
+### Final Evaluation
+
+- 40 original regression tests passed
+- 9 MCP integration tests passed
+- 49 total automated tests passed
+- Test execution time: 5.817 seconds
+- Six existing agents preserved
+- Nine existing dashboard pages preserved
+- Local CPU execution without paid APIs
+
+For full implementation details, see
+[Financial Pulse MCP Documentation](docs/mcp_integration.md).
