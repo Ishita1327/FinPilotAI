@@ -731,6 +731,8 @@ are excluded from Git.
 
 ## Technical Documentation
 
+- [Final Project Presentation (PDF)](docs/FinPilot_Project.pdf)
+
 - [Multi-Agent Orchestration](docs/multi_agent_orchestration.md)
 - [Document RAG Agent](docs/document_rag_agent.md)
 - [Investment Analysis Agent](docs/investment_analysis_agent.md)
