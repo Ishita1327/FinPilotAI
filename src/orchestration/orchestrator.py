@@ -307,6 +307,26 @@ def route_question(question, filename=None):
 
         return make_route(agent, tool, **params)
 
+    # Document-specific natural-language questions.
+    # Existing supported financial intents take priority.
+    if re.fullmatch(
+        r"(?:what (?:is|was) (?:my |the )?|"
+        r"when (?:is|was) (?:my |the )?|"
+        r"tell me (?:my |the )?)"
+        r"(?:credit card )?"
+        r"(?:payment due date|payment deadline|"
+        r"minimum payment(?: amount)?|"
+        r"(?:total )?outstanding balance|"
+        r"statement balance|late payment fee|annual fee)",
+        question,
+        flags=re.IGNORECASE
+    ):
+        return make_route(
+            "document",
+            "search",
+            query=question
+        )
+
     return make_route("unsupported", "unsupported")
 
 

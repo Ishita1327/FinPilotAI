@@ -97,7 +97,9 @@ document retrieval and Financial Pulse MCP integration.*
 3. Financial agents execute approved analytical tools.
 4. Financial results are retrieved from DuckDB.
 5. The Document RAG Agent retrieves relevant document
-   passages using BM25.
+   passages using BM25. For authorized document questions
+   in AI Chat, Gemini selects direct answers supported
+   by validated source quotations and PDF page references.
 6. Financial Pulse establishes a local MCP session.
 7. The MCP client discovers and invokes the existing
    monthly expense summary tool.
@@ -134,7 +136,7 @@ capabilities to the user interface.
 | Subscription Analysis | Subscription candidates, spending, merchant history |
 | Financial Insights and Risk | Monthly health, budget risk, cash flow deficits, spending anomalies |
 | Investment Analysis | Portfolio summary, holding performance, allocation, concentration risk, stock performance, trade history |
-| Document RAG | Local document search and source references |
+| Document RAG | BM25 retrieval, Gemini-powered document answers and validated source references |
 
 The orchestrator exposes 21 approved analytical
 and retrieval tools.
@@ -156,7 +158,7 @@ seventh financial agent.
 | MCP Python SDK | Standardized financial tool discovery and execution |
 | pypdf | PDF extraction and report generation |
 | BM25 | Local document retrieval |
-| Google Gemini | Optional external AI capabilities |
+| Google Gemini | Evidence-based financial document answers and optional AI capabilities |
 | unittest | Automated software evaluation |
 | Git and GitHub | Collaboration and version control |
 
@@ -175,7 +177,9 @@ seventh financial agent.
 - MCP provides standardized client-server tool access.
 - pypdf and BM25 support lightweight local document
   extraction and relevance-based retrieval.
-- Gemini supports optional standalone AI functionality.
+- Gemini provides evidence-based document answers
+  through the unified AI Assistant, with deterministic
+  citation validation and local retrieval fallback.
 - unittest and GitHub support reproducible evaluation
   and traceable collaboration.
 
@@ -229,6 +233,57 @@ Document extraction statistics:
 
 Searchable coverage measures indexed pages,
 not document answer accuracy.
+
+## Document Intelligence — Gemini-Powered RAG
+
+FinPilotAI provides evidence-based financial document
+answers directly through its unified AI Assistant.
+
+The document intelligence pipeline combines:
+
+1. PDF text extraction using pypdf.
+2. Extraction quality assessment and text chunking.
+3. Document storage in DuckDB.
+4. BM25 relevance-based passage retrieval.
+5. Gemini-powered answer and evidence selection.
+6. Deterministic validation of source quotations.
+7. Direct document answers with PDF filenames and page references.
+
+Example questions:
+
+- What is my payment due date?
+- What is my minimum payment amount?
+- What is my outstanding balance?
+- What is the late payment fee?
+
+Gemini is used for authorized document questions.
+The existing financial agents continue to execute
+deterministic analytical calculations using SQL.
+
+If Gemini is unavailable, external processing is disabled,
+or sufficient evidence cannot be established, the application
+retains local document retrieval.
+
+### Verified Document Answer
+
+A live demonstration successfully retrieved the following
+evidence from the sample credit card statement:
+
+| Field | Result |
+|---|---|
+| Question | What is my payment due date? |
+| Agent | Document RAG Agent |
+| Retrieval | BM25 |
+| Answer selection | Gemini |
+| Retrieved answer | Payment Due Date: 1/23/XX |
+| Source | Credit_Card_Statement.pdf |
+| PDF page | 1 |
+
+The masked year is preserved as displayed in the source
+rather than inferred or generated.
+
+This demonstration verifies one document-answer scenario,
+not general LLM accuracy.
 
 ## Financial Pulse — MCP Integration
 
@@ -447,14 +502,51 @@ Streamlit and is not a publicly hosted deployment.
 
 ### Optional Gemini Configuration
 
-For supported standalone agent features requiring
-Gemini, create a local `.env` file from `.env.example`
-and configure your own API credentials.
+The default local financial analytics workflow does not
+require an external API key.
 
-Never commit API keys or actual `.env` files.
+To enable Gemini-powered document answers in AI Chat,
+create a local `.env` file containing:
 
-External API usage depends on model availability,
-provider quotas and account configuration.
+```dotenv
+GEMINI_API_KEY=your_api_key_here
+FINPILOT_GEMINI_RAG=true
+FINPILOT_GEMINI_DOCUMENT=Credit_Card_Statement.pdf
+```
+
+Obtain an API key through
+[Google AI Studio](https://aistudio.google.com/apikey).
+
+Only configure a document that is authorized for external
+processing. Questions and retrieved passages from the
+configured PDF may be submitted to Gemini.
+
+Never commit the `.env` file or API credentials to GitHub.
+
+Validate Gemini connectivity using fictional financial data:
+
+```bash
+python src/agents/document_rag_agent.py --test-gemini
+```
+
+Launch the application:
+
+```bash
+python -m streamlit run app.py
+```
+
+Navigate to AI Assistant, select AI Chat and ask:
+
+```text
+What is my payment due date?
+```
+
+Gemini identifies supporting document quotations, which
+are validated before being displayed with source references.
+
+API availability, model access, quotas and connectivity
+depend on the configured Gemini account. Local retrieval
+remains available if external processing is unavailable.
 
 ## Example Financial Questions
 
@@ -465,6 +557,8 @@ provider quotas and account configuration.
 | Show my subscriptions | Subscription |
 | Show financial health for June 2019 | Risk |
 | What was my portfolio worth in December 2025? | Investment |
+| What is my payment due date? | Document RAG + Gemini |
+| What is my minimum payment amount? | Document RAG + Gemini |
 | Search documents for payment due date | Document RAG |
 
 ### Financial Pulse Demonstration
@@ -559,7 +653,7 @@ December 4, 2026 (US Eastern time).
 ### Final Recorded Test Output
 
 ```text
-Ran 49 tests in 5.817s
+Ran 49 tests in 6.808s
 
 OK
 ```
@@ -572,7 +666,7 @@ OK
 | MCP integration tests | 9/9 passed |
 | Total automated tests | 49/49 passed |
 | Recorded test pass rate | 100% |
-| Recorded execution time | 5.817 seconds |
+| Recorded execution time | 6.808 seconds |
 | Dashboard navigation checks | 9/9 passed |
 | Selected manual agent-routing scenarios | 6/6 passed |
 | Document searchable page coverage | 89.29% |
@@ -593,7 +687,7 @@ OK
 
 The original 40-test evaluation completed in approximately
 3.626 seconds. The final recorded local evaluation
-completed all 49 tests in 5.817 seconds.
+completed all 49 tests in 6.808 seconds.
 
 These results demonstrate correctness for the tested
 scenarios. They do not establish general-purpose
@@ -602,6 +696,30 @@ AI accuracy or production-level reliability.
 Manual verification of the advanced simulator and
 independent reproduction of the complete MCP setup
 on the second laptop remain separate verification tasks.
+
+
+### Gemini Document RAG Validation
+
+The Gemini-powered document-answer integration was
+validated separately from the existing automated test suite.
+
+| Validation | Recorded result |
+|---|---|
+| Synthetic Gemini document test | Passed |
+| Fictional late payment fee extraction | Correct: $25 |
+| Live payment due date question | Passed |
+| Validated source quotation | Displayed |
+| PDF filename and page reference | Displayed |
+| Existing automated regression and MCP tests | 49/49 passed |
+| Latest recorded execution time | 6.808 seconds |
+
+The automated test suite contains 40 existing regression
+tests and 9 MCP integration tests. Gemini validation
+was performed separately through the synthetic test and
+live application demonstration.
+
+The automated test pass rate does not represent general
+LLM accuracy or guarantee production reliability.
 
 ## Financial Report Generation
 
@@ -646,6 +764,14 @@ Only authorized data should be shared or distributed.
 - Financial analytical tools use read-only database access.
 - Tool parameters are validated before execution.
 - Local document retrieval does not send PDF content to Gemini.
+- Gemini-powered document answers require explicit local configuration
+  and authorization for the selected PDF.
+- Only the question and retrieved passages from the configured document
+  are submitted to Gemini for evidence selection.
+- Generated quotations are validated against the retrieved source text.
+- Financial SQL calculations and MCP execution remain local.
+- If Gemini is unavailable or evidence is insufficient,
+  local document retrieval remains available.
 - MCP uses local stdio communication.
 - Python virtual environments remain excluded from Git.
 
@@ -774,7 +900,9 @@ milestones and recorded project contributions.
 | December 4, 2026 | Ivory Editorial color scheme | Yagna | [e689c93](https://github.com/Ishita1327/FinPilotAI/commit/e689c93) |
 | December 4, 2026 | Color scheme integration | Ishita | [PR #3](https://github.com/Ishita1327/FinPilotAI/pull/3) |
 | December 4, 2026 (Eastern) | Financial Pulse and MCP integration | Yagna | [accf866](https://github.com/Ishita1327/FinPilotAI/commit/accf866) |
-| December 4, 2026 (Eastern) | Final evaluation: 49 tests passed | Yagna | Recorded local evaluation |
+| December 4, 2026 (Eastern) | Regression and MCP evaluation: 49 tests passed | Yagna | Recorded local evaluation |
+| December 5, 2026 (Eastern) | Gemini-powered Document RAG integrated into unified AI Chat | Yagna | Synthetic Gemini test and live document answer |
+| December 5, 2026 (Eastern) | Post-integration regression evaluation: 49 tests passed in 6.808 seconds | Yagna | Recorded local evaluation |
 
 The log summarizes recorded Git contributions,
 not a complete measurement of individual effort.
@@ -790,7 +918,7 @@ For additional development history, see the
 | Cloud dependencies | Snowflake-to-DuckDB migration |
 | Numerical reliability | Deterministic SQL and validated analytical tools |
 | Multiple financial domains | Unified six-agent orchestration |
-| Unstructured PDF documents | Page extraction, chunking and BM25 retrieval |
+| Unstructured PDF documents | Page extraction, chunking, BM25 retrieval, Gemini evidence selection and citation validation |
 | Incomplete document extraction | Three pages flagged for review |
 | Financial report routing issue | Corrected budget tool invocation |
 | MCP dependency compatibility | Separate Python 3.12 environment |

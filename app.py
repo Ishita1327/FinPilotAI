@@ -477,6 +477,109 @@ def quick_analysis_page():
     )
 
 
+
+def document_aware_chat_result(question):
+
+    import os
+    from dotenv import load_dotenv
+
+    # Preserve the original financial routing.
+    result = assistant_result(question)
+
+    if (
+        result.get("agent") != "document"
+        or result.get("status") != "executed"
+    ):
+        return result
+
+    load_dotenv(ROOT / ".env")
+
+    enabled = (
+        os.getenv("FINPILOT_GEMINI_RAG", "")
+        .strip()
+        .lower() == "true"
+    )
+
+    filename = os.getenv(
+        "FINPILOT_GEMINI_DOCUMENT", ""
+    ).strip()
+
+    if not enabled or not filename:
+        return result
+
+    from src.agents.document_rag_agent import (
+        answer_question,
+        render_results
+    )
+
+    params = result.get("params") or {}
+
+    query = params.get("query") or question
+
+    requested_file = params.get("filename")
+
+    if requested_file and requested_file != filename:
+        return result
+
+    try:
+        data = answer_question(
+            query,
+            filename=filename,
+            allow_external=True
+        )
+
+        status = data.get("status")
+
+        if status == "answered":
+
+            lines = []
+
+            for citation in data.get("citations", []):
+                lines.extend([
+                    citation["quote"],
+                    "",
+                    (
+                        "Source: "
+                        + citation["filename"]
+                        + " | PDF page "
+                        + str(citation["page_number"])
+                    ),
+                    ""
+                ])
+
+            lines.append(
+                "Verify financial information against "
+                "the original document."
+            )
+
+            return {
+                **result,
+                "mode": "gemini",
+                "data": data,
+                "answer": "\n".join(lines)
+            }
+
+        return {
+            **result,
+            "answer": (
+                render_results(data)
+                + "\n\n"
+                + result["answer"]
+            )
+        }
+
+    except Exception as exc:
+
+        return {
+            **result,
+            "answer": (
+                "Document answer temporarily unavailable. "
+                "Relevant sources are provided below.\n\n"
+                + result["answer"]
+            )
+        }
+
+
 def chat_analysis_page():
 
     st.subheader("Financial Chat")
@@ -505,7 +608,7 @@ def chat_analysis_page():
         })
 
         with st.spinner("Analyzing financial records..."):
-            result = assistant_result(question)
+            result = document_aware_chat_result(question)
 
         st.session_state.chat_history.append({
             "role": "assistant",
@@ -560,8 +663,9 @@ def assistant_page():
     )
 
     st.info(
-        "Local mode is active. "
-        "No external AI requests are made."
+        "Financial insights are grounded in historical data. "
+        "Authorized document questions use Gemini and "
+        "validated PDF evidence."
     )
 
     mode = st.radio(
