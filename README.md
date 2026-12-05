@@ -5,7 +5,8 @@
 ![Python](https://img.shields.io/badge/Python-3.x-blue)
 ![DuckDB](https://img.shields.io/badge/DuckDB-1.3.2-yellow)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.49.1-red)
-![Tests](https://img.shields.io/badge/Tests-40%20Passing-green)
+![MCP](https://img.shields.io/badge/MCP-1.30.0-olive)
+![Tests](https://img.shields.io/badge/Tests-49%20Passing-green)
 ![Mode](https://img.shields.io/badge/Execution-Local-brightgreen)
 
 ## Project Overview
@@ -19,9 +20,23 @@ The system enables users to analyze expenses, budgets,
 subscriptions, cash flow, historical investments and
 financial documents through a unified interface.
 
+Financial Pulse extends this interface with Model
+Context Protocol (MCP)-powered financial resilience
+analysis and interactive savings simulation.
+
 The project emphasizes numerical reliability,
 traceable results, modular architecture and
 reproducible local execution.
+
+## Competency Question
+
+**How can fragmented financial data become reliable,
+actionable insights for better personal financial decisions?**
+
+FinPilotAI addresses the challenge of fragmented
+financial information by combining financial analytics,
+document intelligence and interactive financial
+planning into a unified platform.
 
 ## Project Objectives
 
@@ -31,6 +46,8 @@ reproducible local execution.
 - Provide natural-language financial tool routing.
 - Retrieve relevant evidence from financial documents.
 - Support reproducible development without paid cloud services.
+- Enable standardized financial tool access through MCP.
+- Support financial resilience analysis and interactive planning.
 
 ## Implemented Features
 
@@ -45,6 +62,14 @@ reproducible local execution.
 | Investment Analysis | Portfolio and stock analytics | Implemented |
 | Document Intelligence | Local PDF retrieval and references | Implemented |
 | Financial Reports | PDF, CSV and JSON exports | Implemented |
+| Financial Pulse | MCP-powered financial resilience and savings simulation | Implemented |
+
+Financial Pulse is an additional mode within AI Assistant,
+not a separate dashboard page.
+
+The application contains nine dashboard pages and uses
+an Ivory Editorial color scheme with warm ivory
+backgrounds and green accents.
 
 ## System Architecture
 
@@ -54,38 +79,63 @@ central orchestration layer.
 The local orchestrator performs rule-based intent routing,
 parameter validation and deterministic answer formatting.
 
+Financial Pulse introduces a dedicated MCP client-server
+communication pathway that invokes an existing financial
+analytical tool through the same orchestrator.
+
+![FinPilotAI System Architecture](system_architecture.png)
+
+*System architecture illustrating the six specialized
+agents, financial databases, data ingestion pipelines,
+document retrieval and Financial Pulse MCP integration.*
+
+### Architecture Workflow
+
+1. The user interacts with the Streamlit dashboard.
+2. The orchestrator identifies the financial intent
+   and selects the corresponding specialized agent.
+3. Financial agents execute approved analytical tools.
+4. Financial results are retrieved from DuckDB.
+5. The Document RAG Agent retrieves relevant document
+   passages using BM25.
+6. Financial Pulse establishes a local MCP session.
+7. The MCP client discovers and invokes the existing
+   monthly expense summary tool.
+8. The MCP server returns financial resilience indicators.
+9. Results are displayed through the unified dashboard.
+
+MCP is implemented specifically through Financial Pulse.
+The remaining financial agents continue to operate
+through the existing local orchestration architecture.
+
+### End-to-End Data Flow
+
 ```mermaid
-flowchart TD
-    U[User] --> UI[Streamlit Dashboard]
-    UI --> O[Multi-Agent Orchestrator]
+flowchart LR
+    A[Financial Datasets] --> B[Cleaning and Transformation]
+    B --> C[DuckDB and Kimball Model]
+    C --> D[Financial SQL Tools]
+    D --> E[Specialized Agents]
+    E --> F[Dashboard and Reports]
 
-    O --> E[Expense Agent]
-    O --> B[Budget Agent]
-    O --> S[Subscription Agent]
-    O --> F[Financial Risk Agent]
-    O --> I[Investment Agent]
-    O --> R[Document RAG Agent]
-
-    E --> T[Approved Analytical Tools]
-    B --> T
-    S --> T
-    F --> T
-    I --> T
-
-    T --> D[(Financial DuckDB)]
-    R --> BM[BM25 Retrieval]
-    BM --> RD[(Document DuckDB)]
-
-    D --> A[Validated Results]
-    RD --> A
-    A --> AF[Deterministic Answer Formatter]
-    AF --> UI
-
-    CSV[Financial CSV Datasets] --> P[Setup Pipelines]
-    P --> D
-    PDF[Sample Financial PDFs] --> RP[Extraction and Chunking]
-    RP --> RD
+    P[Financial PDFs] --> X[Extraction and Chunking]
+    X --> R[Document DuckDB]
+    R --> M[BM25 Retrieval]
+    M --> F
 ```
+
+Financial datasets undergo cleaning, transformation
+and validation before being loaded into DuckDB.
+
+The Kimball dimensional model supports consistent
+financial aggregation and reporting.
+
+Financial documents undergo page-level extraction,
+searchability assessment and text chunking before
+being indexed for BM25 retrieval.
+
+The orchestration layer connects these analytical
+capabilities to the user interface.
 
 ## Specialized Agents
 
@@ -98,8 +148,12 @@ flowchart TD
 | Investment Analysis | Portfolio summary, holding performance, allocation, concentration risk, stock performance, trade history |
 | Document RAG | Local document search and source references |
 
-The orchestrator exposes 21 approved analytical and
-retrieval tools.
+The orchestrator exposes 21 approved analytical
+and retrieval tools.
+
+Financial Pulse exposes one existing expense-analysis
+capability through MCP rather than introducing a
+seventh financial agent.
 
 ## Technology Stack
 
@@ -111,11 +165,35 @@ retrieval tools.
 | Kimball Modeling | Dimensional financial data architecture |
 | Pandas | Data processing and visualization support |
 | Streamlit | Interactive user interface |
+| MCP Python SDK | Standardized financial tool discovery and execution |
 | pypdf | PDF extraction and report generation |
 | BM25 | Local document retrieval |
 | Google Gemini | Optional external AI capabilities |
 | unittest | Automated software evaluation |
 | Git and GitHub | Collaboration and version control |
+
+### Technology Selection
+
+- Python and Pandas support modular financial data
+  processing and analytical development.
+- DuckDB provides lightweight, locally executable
+  analytical database functionality.
+- SQL enables deterministic and traceable financial
+  calculations.
+- Kimball modeling supports consistent financial
+  aggregation across multiple dimensions.
+- Streamlit enables rapid development of interactive
+  analytical dashboards.
+- MCP provides standardized client-server tool access.
+- pypdf and BM25 support lightweight local document
+  extraction and relevance-based retrieval.
+- Gemini supports optional standalone AI functionality.
+- unittest and GitHub support reproducible evaluation
+  and traceable collaboration.
+
+The default local assistant uses rule-based routing
+and deterministic calculations rather than relying
+on externally generated financial numbers.
 
 ## Database Architecture
 
@@ -140,8 +218,8 @@ FinPilotAI uses two independent local DuckDB databases.
 | MARKET | HISTORICAL_STOCK_PRICES | 192 |
 
 The financial database contains 11 tables across five
-schemas, with a Kimball dimensional model for transaction
-analytics.
+schemas, with a Kimball dimensional model for
+transaction analytics.
 
 ### Document Database
 
@@ -161,8 +239,84 @@ Document extraction statistics:
 - Pages requiring review: 3
 - Searchable coverage: 89.29%
 
-Searchable coverage measures indexed pages, not
-document answer accuracy.
+Searchable coverage measures indexed pages,
+not document answer accuracy.
+
+## Financial Pulse — MCP Integration
+
+Financial Pulse is a financial resilience and spending
+intelligence feature within the existing AI Assistant.
+
+### Features
+
+- Savings rate and expense-to-income analysis.
+- Daily spending and financial breathing room.
+- Month-over-month spending comparison.
+- Three-month and six-month emergency reserve estimates.
+- Interactive savings opportunity simulator.
+- Break-even expense reduction analysis.
+- Rule-based financial insights.
+- Genuine MCP tool discovery and execution.
+
+### MCP Architecture
+
+Streamlit Financial Pulse → MCP Client → MCP Server →
+Existing Python Orchestrator → Expense Analysis Agent →
+DuckDB
+
+The implementation uses the official MCP Python SDK
+with local standard input/output (stdio) communication.
+
+The MCP client initializes a session, discovers the
+available financial tool and invokes
+`monthly_expense_summary`.
+
+The MCP server retrieves current and previous-month
+financial results through the existing Expense Agent
+and calculates additional resilience indicators.
+
+The structured results are returned through MCP and
+displayed within Financial Pulse.
+
+### MCP Execution Details
+
+| Component | Implementation |
+|---|---|
+| SDK | MCP Python SDK 1.30.0 |
+| Observed protocol version | 2025-11-25 |
+| Transport | Local stdio |
+| Server | FinPilotAI Financial Pulse |
+| Exposed tool | monthly_expense_summary |
+| Database | DuckDB |
+| Processing | Local CPU |
+| Tool discovery | Verified |
+| Tool execution | Verified |
+
+### Financial Resilience Calculations
+
+| Indicator | Calculation |
+|---|---|
+| Savings rate | Net cash flow divided by income, multiplied by 100 |
+| Expense-to-income ratio | Expenses divided by income, multiplied by 100 |
+| Daily spending | Monthly expenses divided by calendar days |
+| Financial breathing room | Maximum of net cash flow and zero |
+| Monthly spending change | Percentage change from previous-month expenses |
+| Emergency reserve | Monthly expenses multiplied by 3 or 6 |
+| Potential monthly savings | Expenses multiplied by hypothetical reduction percentage |
+| Annualized savings opportunity | Potential monthly savings multiplied by 12 |
+| Break-even reduction | Cash flow deficit divided by expenses, multiplied by 100 |
+
+Percentage calculations require valid denominators.
+
+Emergency reserve estimates are illustrative targets,
+not actual account balances.
+
+Savings simulations assume unchanged income and
+consistent expense reductions. They do not represent
+financial forecasts.
+
+For full implementation details, see
+[Financial Pulse MCP Documentation](docs/mcp_integration.md).
 
 ## Installation and Setup
 
@@ -170,21 +324,28 @@ document answer accuracy.
 
 - Git
 - Python
+- Python 3.12 for Financial Pulse
 - Approved project datasets
 - Internet access for initial dependency installation
 
-The project has been reproduced on two macOS laptops
-using Python 3.9.6. Python 3.9 is past its end of life.
+The base application was tested on macOS using
+Python 3.9.6. Python 3.9 is past its end of life.
 
-A supported Python version such as Python 3.12 is
-recommended for future development, subject to
-compatibility testing.
+The MCP implementation uses an isolated Python 3.12
+environment to preserve existing dependencies.
 
-### 2. Clone the Development Branch
+### 2. Clone the Main Branch
 
 ```bash
-git clone -b yagna/streamlit-ui https://github.com/Ishita1327/FinPilotAI.git
+git clone -b main https://github.com/Ishita1327/FinPilotAI.git
 cd FinPilotAI
+```
+
+For an existing local repository:
+
+```bash
+git switch main
+git pull --ff-only origin main
 ```
 
 ### 3. Create a Virtual Environment
@@ -245,9 +406,41 @@ Both databases are generated locally.
 Back up important local database changes before
 rebuilding the datasets.
 
-### 7. Run FinPilotAI
+### 7. Enable Financial Pulse (MCP)
+
+With Python 3.12 installed on macOS or Linux:
 
 ```bash
+python3.12 -m venv .venv-mcp
+.venv-mcp/bin/python -m pip install -r requirements-mcp.txt
+.venv-mcp/bin/python -m pip check
+```
+
+Alternatively, using an existing uv installation:
+
+```bash
+uv python install 3.12
+uv venv --python 3.12 --seed .venv-mcp
+.venv-mcp/bin/python -m pip install -r requirements-mcp.txt
+```
+
+Verify MCP communication independently:
+
+```bash
+.venv-mcp/bin/python -m src.integrations.mcp_client 2019-07
+```
+
+The original application remains functional without MCP.
+The separate MCP environment is required for Financial Pulse.
+
+The current MCP launcher uses a POSIX virtual environment
+path. Windows MCP execution has not been implemented
+or independently validated.
+
+### 8. Run FinPilotAI
+
+```bash
+source .venv/bin/activate
 python -m streamlit run app.py
 ```
 
@@ -255,13 +448,19 @@ Open:
 
 http://127.0.0.1:8501
 
-The default local workflow does not require a
-Gemini API key or Snowflake account.
+Navigate to **AI Assistant > Financial Pulse** to
+access the MCP-powered financial planning feature.
+
+The default local workflow does not require a Gemini
+API key, Snowflake account or paid cloud service.
+
+The application URL is local to the computer running
+Streamlit and is not a publicly hosted deployment.
 
 ### Optional Gemini Configuration
 
-For supported standalone agent features requiring Gemini,
-create a local `.env` file from `.env.example`
+For supported standalone agent features requiring
+Gemini, create a local `.env` file from `.env.example`
 and configure your own API credentials.
 
 Never commit API keys or actual `.env` files.
@@ -279,6 +478,22 @@ provider quotas and account configuration.
 | Show financial health for June 2019 | Risk |
 | What was my portfolio worth in December 2025? | Investment |
 | Search documents for payment due date | Document RAG |
+
+### Financial Pulse Demonstration
+
+1. Navigate to AI Assistant.
+2. Select Financial Pulse.
+3. Choose July 2019.
+4. Generate the financial snapshot.
+5. Review financial resilience and spending indicators.
+6. Explore emergency reserve estimates.
+7. Adjust the savings opportunity simulator.
+8. Compare results with June 2019.
+9. Expand the technical execution details to inspect MCP.
+
+This workflow demonstrates financial analysis from
+user input through MCP communication, database
+retrieval and interactive visualization.
 
 ## Verified Demonstration Results
 
@@ -299,19 +514,46 @@ provider quotas and account configuration.
 | Unrealized portfolio gain | $4,315.79 |
 | Gain relative to cost basis | 33.50% |
 
-All results relate to the project demonstration datasets.
-They do not represent current personal financial accounts
-or live market valuations.
+### Financial Pulse Comparison
+
+| Metric | May 2019 | June 2019 | July 2019 |
+|---|---:|---:|---:|
+| Income | $4,000.00 | $4,000.00 | $4,500.00 |
+| Expenses | $2,253.41 | $10,912.38 | $2,551.12 |
+| Net cash flow | $1,746.59 | -$6,912.38 | $1,948.88 |
+| Savings rate | 43.66% | -172.81% | 43.31% |
+
+### Financial Pulse Resilience Results
+
+| Metric (July 2019) | Result |
+|---|---:|
+| Expense-to-income ratio | 56.69% |
+| Daily spending rate | $82.29 |
+| Financial breathing room | $1,948.88 |
+| Previous-month expenses | $10,912.38 |
+| Monthly spending change | -76.62% |
+| Three-month expense reserve | $7,653.36 |
+| Six-month expense reserve | $15,306.72 |
+
+These results relate to historical and synthetic
+demonstration datasets. They do not represent current
+financial accounts or live market valuations.
 
 ## Testing and Evaluation
 
-Run the complete automated test suite:
+Run the complete automated test suite after configuring
+both environments, initializing both databases and
+configuring the example budget limits:
 
 ```bash
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-Latest recorded evaluation: December 4, 2026.
+Without the optional MCP environment, the nine MCP
+integration tests are skipped.
+
+Latest recorded local evaluation:
+December 4, 2026 (US Eastern time).
 
 | Test Category | Passed |
 |---|---:|
@@ -323,9 +565,31 @@ Latest recorded evaluation: December 4, 2026.
 | Document Dashboard | 4 |
 | Financial Reports | 4 |
 | End-to-end integration | 4 |
-| Total | 40 |
+| Financial Pulse MCP integration | 9 |
+| **Total** | **49** |
 
-Additional evaluation results:
+### Final Recorded Test Output
+
+```text
+Ran 49 tests in 5.817s
+
+OK
+```
+
+### Evaluation Summary
+
+| Evaluation Metric | Result |
+|---|---|
+| Original regression tests | 40/40 passed |
+| MCP integration tests | 9/9 passed |
+| Total automated tests | 49/49 passed |
+| Recorded test pass rate | 100% |
+| Recorded execution time | 5.817 seconds |
+| Dashboard navigation checks | 9/9 passed |
+| Selected manual agent-routing scenarios | 6/6 passed |
+| Document searchable page coverage | 89.29% |
+
+### Validation Methodology
 
 - All nine dashboard pages passed navigation testing.
 - All six manually selected agent questions routed correctly.
@@ -334,13 +598,22 @@ Additional evaluation results:
   for June and July 2019.
 - PDF, CSV and JSON export tests passed.
 - Local database setup was reproduced on a second Mac.
+- MCP tool discovery and invocation were verified.
+- Financial Pulse results were validated across multiple months.
+- Spending comparison and emergency reserve calculations
+  passed integration tests.
 
-The recorded test suite completed in approximately
-3.626 seconds on the second development laptop.
+The original 40-test evaluation completed in approximately
+3.626 seconds. The final recorded local evaluation
+completed all 49 tests in 5.817 seconds.
 
-These results demonstrate the tested scenarios.
-They do not establish general-purpose AI accuracy
-or production-level reliability.
+These results demonstrate correctness for the tested
+scenarios. They do not establish general-purpose
+AI accuracy or production-level reliability.
+
+Manual verification of the advanced simulator and
+independent reproduction of the complete MCP setup
+on the second laptop remain separate verification tasks.
 
 ## Financial Report Generation
 
@@ -350,26 +623,30 @@ consolidated monthly financial report.
 
 Supported exports:
 
-- PDF: human-readable monthly report
-- CSV: executive summary metrics
-- JSON: complete structured analysis
+- PDF: human-readable monthly report.
+- CSV: executive summary metrics.
+- JSON: complete structured analysis.
 
 Subscription spending may already be included in
 total expenses and must not be double counted.
 
 ## Data Sources
 
-- Personal finance transaction dataset from Kaggle.
-- Synthetic budget and cash flow datasets.
-- Synthetic investment trades and portfolio holdings.
-- Historical stock price files from Investing.com.
-- Sample financial PDF documents.
+| Dataset | Origin | Repository Location |
+|---|---|---|
+| Personal finance transactions | Kaggle | [Personal finance data](data/raw/personal_finance/) |
+| Processed transactions | Cleaned financial data | [Processed data](data/processed/) |
+| Synthetic budgets and cash flow | Project demonstration data | [Budget and cash flow](data/raw/budget_cashflow/) |
+| Synthetic trades and holdings | Project demonstration data | [Investment datasets](data/raw/investments/) |
+| Historical stock prices | Investing.com | [Historical market data](data/raw/historical_market/) |
+| Sample financial PDFs | Sample financial documents | [Sample documents](data/sample_documents/) |
 
 Historical market coverage includes AAPL, AMC, BRK.B,
 BLK, JPM, MSFT, NVDA and TSLA.
 
-Dataset provenance, original source links, licensing
-and redistribution permissions require final review.
+Dataset provenance, exact original source links,
+licensing and redistribution permissions require
+final review.
 
 Only authorized data should be shared or distributed.
 
@@ -381,9 +658,11 @@ Only authorized data should be shared or distributed.
 - Financial analytical tools use read-only database access.
 - Tool parameters are validated before execution.
 - Local document retrieval does not send PDF content to Gemini.
+- MCP uses local stdio communication.
+- Python virtual environments remain excluded from Git.
 
 Basic credential-pattern checks were performed on the
-current repository contents.
+repository contents.
 
 A comprehensive security audit has not been performed.
 
@@ -401,6 +680,9 @@ A comprehensive security audit has not been performed.
 - Portfolio gains exclude dividends and taxes.
 - Basic text-based PDF report formatting.
 - Python 3.9 dependency and SSL compatibility warnings.
+- MCP currently exposes one existing analytical capability.
+- Emergency reserve estimates are not actual account balances.
+- Savings simulations are hypothetical rather than predictions.
 
 ## Snowflake to DuckDB Migration
 
@@ -413,14 +695,18 @@ development without a paid analytical database.
 The original implementation is preserved in
 `legacy/snowflake/`.
 
-The final local implementation does not require Snowflake,
-GCP, a deployed MCP server or an external vector database.
+The final local implementation does not require
+Snowflake, GCP deployment or an external vector database.
+
+Financial Pulse uses a locally executed MCP server
+and client communicating through stdio.
 
 ## Repository Structure
 
 ```text
 FinPilotAI/
 ├── app.py
+├── system_architecture.png
 ├── .streamlit/
 ├── config/
 ├── data/
@@ -431,20 +717,29 @@ FinPilotAI/
 ├── docs/
 ├── legacy/
 │   └── snowflake/
+├── notebooks/
 ├── sql/
 ├── src/
 │   ├── agents/
+│   ├── integrations/
+│   │   ├── __init__.py
+│   │   ├── mcp_client.py
+│   │   └── mcp_server.py
 │   ├── orchestration/
 │   ├── pipelines/
 │   └── ui/
+│       └── financial_pulse.py
 ├── tests/
+│   └── test_mcp_integration.py
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
+├── requirements-mcp.txt
 └── README.md
 ```
 
-Generated database files are excluded from Git.
+Generated database files and virtual environments
+are excluded from Git.
 
 ## Technical Documentation
 
@@ -452,15 +747,86 @@ Generated database files are excluded from Git.
 - [Document RAG Agent](docs/document_rag_agent.md)
 - [Investment Analysis Agent](docs/investment_analysis_agent.md)
 - [Financial Insights and Risk Agent](docs/financial_insights_risk_agent.md)
-- [Development History](docs/development_history.md)
+- [Financial Pulse and MCP Integration](docs/mcp_integration.md)
+- [Archived Development History](docs/development_history.md)
+- [Financial Database Setup](src/pipelines/setup_all_databases.py)
+- [Document Database Setup](src/pipelines/setup_rag_database.py)
+- [MCP Server](src/integrations/mcp_server.py)
+- [MCP Client](src/integrations/mcp_client.py)
+- [MCP Integration Tests](tests/test_mcp_integration.py)
+
+## Project Log
+
+The following log summarizes the major development
+milestones and recorded project contributions.
+
+| Period | Development Activity | Contributor | Reference |
+|---|---|---|---|
+| October 2026 | Repository setup, Snowflake analytics and Kimball modeling | Ishita | [6432fee](https://github.com/Ishita1327/FinPilotAI/commit/6432fee) |
+| October 2026 | Personal finance EDA and cleaned transactions | Yagna | [1fd6e1a](https://github.com/Ishita1327/FinPilotAI/commit/1fd6e1a) |
+| November 2026 | Expense Agent and optional Gemini integration | Ishita and Yagna | [56eb134](https://github.com/Ishita1327/FinPilotAI/commit/56eb134) |
+| November 2026 | Budget, subscription and financial insight agents | Ishita | [1023851](https://github.com/Ishita1327/FinPilotAI/commit/1023851) |
+| December 2, 2026 | Snowflake-to-DuckDB migration | Ishita | [44ab55a](https://github.com/Ishita1327/FinPilotAI/commit/44ab55a) |
+| December 2, 2026 | Financial Risk Agent | Ishita | [2661e58](https://github.com/Ishita1327/FinPilotAI/commit/2661e58) |
+| December 2, 2026 | Investment Analysis Agent | Ishita | [725e287](https://github.com/Ishita1327/FinPilotAI/commit/725e287) |
+| December 2, 2026 | Document RAG Agent | Ishita | [0bdf4a0](https://github.com/Ishita1327/FinPilotAI/commit/0bdf4a0) |
+| December 2, 2026 | Unified multi-agent orchestration | Ishita | [ab755f7](https://github.com/Ishita1327/FinPilotAI/commit/ab755f7) |
+| December 4, 2026 | Initial Streamlit application, expense and budget interfaces | Ishita | [2a006c4](https://github.com/Ishita1327/FinPilotAI/commit/2a006c4) |
+| December 4, 2026 | Subscription Dashboard | Yagna | [14e868c](https://github.com/Ishita1327/FinPilotAI/commit/14e868c) |
+| December 4, 2026 | Financial Risk Dashboard | Yagna | [88b51a6](https://github.com/Ishita1327/FinPilotAI/commit/88b51a6) |
+| December 4, 2026 | Investment Dashboard | Yagna | [a6cb233](https://github.com/Ishita1327/FinPilotAI/commit/a6cb233) |
+| December 4, 2026 | Document Intelligence Dashboard | Yagna | [b843065](https://github.com/Ishita1327/FinPilotAI/commit/b843065) |
+| December 4, 2026 | Financial reports and exports | Yagna | [9a77ea4](https://github.com/Ishita1327/FinPilotAI/commit/9a77ea4) |
+| December 4, 2026 | Report routing correction | Yagna | [7aaec7d](https://github.com/Ishita1327/FinPilotAI/commit/7aaec7d) |
+| December 4, 2026 | End-to-end testing | Yagna | [2ecb712](https://github.com/Ishita1327/FinPilotAI/commit/2ecb712) |
+| December 4, 2026 | Base project documentation | Yagna | [d0a33bb](https://github.com/Ishita1327/FinPilotAI/commit/d0a33bb) |
+| December 4, 2026 | Application integration | Ishita | [PR #2](https://github.com/Ishita1327/FinPilotAI/pull/2) |
+| December 4, 2026 | Ivory Editorial color scheme | Yagna | [e689c93](https://github.com/Ishita1327/FinPilotAI/commit/e689c93) |
+| December 4, 2026 | Color scheme integration | Ishita | [PR #3](https://github.com/Ishita1327/FinPilotAI/pull/3) |
+| December 4, 2026 (Eastern) | Financial Pulse and MCP integration | Yagna | [accf866](https://github.com/Ishita1327/FinPilotAI/commit/accf866) |
+| December 4, 2026 (Eastern) | Final evaluation: 49 tests passed | Yagna | Recorded local evaluation |
+
+The log summarizes recorded Git contributions,
+not a complete measurement of individual effort.
+
+For additional development history, see the
+[GitHub Commit History](https://github.com/Ishita1327/FinPilotAI/commits/main/).
+
+## Technical Challenges and Solutions
+
+| Challenge | Resolution |
+|---|---|
+| Fragmented financial information | Consolidated analytical databases |
+| Cloud dependencies | Snowflake-to-DuckDB migration |
+| Numerical reliability | Deterministic SQL and validated analytical tools |
+| Multiple financial domains | Unified six-agent orchestration |
+| Unstructured PDF documents | Page extraction, chunking and BM25 retrieval |
+| Incomplete document extraction | Three pages flagged for review |
+| Financial report routing issue | Corrected budget tool invocation |
+| MCP dependency compatibility | Separate Python 3.12 environment |
+| Financial Pulse differentiation | Resilience indicators and interactive savings simulation |
+
+## Future Improvements
+
+- Expand MCP tool coverage across additional financial agents.
+- Integrate live banking and market data.
+- Improve document extraction through OCR.
+- Support broader natural-language financial questions.
+- Introduce additional financial forecasting capabilities.
+- Modernize the base Python environment.
+- Perform additional security and deployment validation.
 
 ## Research Inspiration
 
-FinPilotAI is inspired by FinRobot, an open-source AI
-agent platform for financial applications.
+FinPilotAI is inspired by FinRobot, an open-source
+AI agent platform for financial applications.
 
-Reference:
-https://github.com/AI4Finance-Foundation/FinRobot
+References:
+
+- [FinRobot](https://github.com/AI4Finance-Foundation/FinRobot)
+- [Model Context Protocol Python SDK](https://github.com/modelcontextprotocol/python-sdk)
+- [DuckDB Documentation](https://duckdb.org/docs/)
+- [Streamlit Documentation](https://docs.streamlit.io/)
 
 ## Team
 
@@ -469,59 +835,39 @@ Academic AI Engineering Project — Group 9
 - Ishita Sundriyal
 - Yagna Patel
 
+### Ishita Sundriyal — Contributions
+
+- Initial project architecture and repository organization.
+- Snowflake implementation and Kimball dimensional modeling.
+- DuckDB migration and database engineering.
+- Specialized financial agent development.
+- Investment analytics and financial risk implementation.
+- Document retrieval and RAG development.
+- Unified multi-agent orchestration.
+- Initial Streamlit application.
+- Expense and budget dashboard implementation.
+- Pull request review and integration.
+
+### Yagna Patel — Contributions
+
+- Personal finance exploratory data analysis.
+- Transaction data cleaning and preparation.
+- Interactive Gemini Expense Agent contribution.
+- Subscription, risk and investment dashboards.
+- Document Intelligence Dashboard.
+- Financial report generation and exports.
+- Report routing correction.
+- End-to-end application testing.
+- Ivory Editorial color scheme.
+- Financial Pulse and financial resilience analytics.
+- MCP client-server implementation.
+- MCP integration testing and documentation.
+
+Both team members contributed to the shared implementation.
+The summaries reflect recorded development contributions.
+
 ## Disclaimer
 
 FinPilotAI is an educational software prototype.
 Its outputs are intended for demonstration and
 informational purposes, not professional financial advice.
-
-## Financial Pulse — MCP Integration
-
-Financial Pulse is a financial resilience and spending
-intelligence feature within the existing AI Assistant.
-
-### Features
-
-- Savings rate and expense-to-income analysis
-- Daily spending and financial breathing room
-- Month-over-month spending comparison
-- Three-month and six-month emergency reserve estimates
-- Interactive savings opportunity simulator
-- Break-even expense reduction analysis
-- Rule-based financial insights
-- Genuine MCP tool discovery and execution
-
-### Architecture
-
-Streamlit Financial Pulse → MCP Client → MCP Server →
-Existing Expense Analysis Agent → DuckDB
-
-The implementation uses the official MCP Python SDK
-with local stdio communication.
-
-### Optional MCP Environment
-
-With Python 3.12 installed:
-
-```bash
-python3.12 -m venv .venv-mcp
-.venv-mcp/bin/python -m pip install -r requirements-mcp.txt
-```
-
-Launch FinPilotAI normally and navigate to
-AI Assistant > Financial Pulse.
-
-The existing application remains functional without MCP.
-
-### Final Evaluation
-
-- 40 original regression tests passed
-- 9 MCP integration tests passed
-- 49 total automated tests passed
-- Test execution time: 5.817 seconds
-- Six existing agents preserved
-- Nine existing dashboard pages preserved
-- Local CPU execution without paid APIs
-
-For full implementation details, see
-[Financial Pulse MCP Documentation](docs/mcp_integration.md).
