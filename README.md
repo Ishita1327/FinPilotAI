@@ -110,19 +110,7 @@ through the existing local orchestration architecture.
 
 ### End-to-End Data Flow
 
-```mermaid
-flowchart LR
-    A[Financial Datasets] --> B[Cleaning and Transformation]
-    B --> C[DuckDB and Kimball Model]
-    C --> D[Financial SQL Tools]
-    D --> E[Specialized Agents]
-    E --> F[Dashboard and Reports]
-
-    P[Financial PDFs] --> X[Extraction and Chunking]
-    X --> R[Document DuckDB]
-    R --> M[BM25 Retrieval]
-    M --> F
-```
+![FinPilotAI End-to-End Data Flow](end_to_end_data_flow.png)
 
 Financial datasets undergo cleaning, transformation
 and validation before being loaded into DuckDB.
